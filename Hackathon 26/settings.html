@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Govnt - Settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase Backend -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEXj8bzJsjSVF3AGTrYF8AZOY40VwENXc",
+            authDomain: "e-govnt.firebaseapp.com",
+            projectId: "e-govnt",
+            storageBucket: "e-govnt.firebasestorage.app",
+            messagingSenderId: "650213953905",
+            appId: "1:650213953905:web:fa9726e5bfefd5167666d0",
+            measurementId: "G-6N3BBJ9Q30"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+        window.db = db;
+    </script>
+    <style>
+        :root {
+            --primary-orange: #f05a28;
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        .settings-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .profile-avatar-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .verify-badge {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: var(--primary-orange);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            font-size: 14px;
+        }
+
+        .profile-info h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-info .role {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-orange);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .profile-info .dept {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .btn-profile-public {
+            background-color: #fff7ed;
+            color: var(--primary-orange);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-profile-public:hover {
+            background-color: #ffedd5;
+        }
+
+        .settings-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 32px;
+            overflow: hidden;
+        }
+
+        .signature-card {
+            background: #fff7ed;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px dashed #fdba74;
+        }
+
+        .sig-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-orange);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .sig-details h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .sig-status {
+            font-size: 12px;
+            color: #166534;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .sig-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #22c55e;
+            border-radius: 50%;
+        }
+
+        .signature-display {
+            background: white;
+            margin: 0 24px 24px;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+            text-align: center;
+        }
+
+        .sig-name {
+            font-family: 'Inter', sans-serif;
+            font-style: italic;
+            font-size: 28px;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .sig-hash {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .settings-group-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 24px 4px 12px;
+        }
+
+        .settings-list {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            gap: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+            color: inherit;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item:hover {
+            background-color: #f8fafc;
+        }
+
+        .item-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: #fff7ed;
+            color: var(--primary-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .item-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .item-arrow {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary-orange);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            left: 2px;
+            top: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+
+        .logout-section {
+            padding: 24px 0 40px;
+        }
+
+        .btn-logout {
+            width: 100%;
+            padding: 14px;
+            background-color: #fff1f2;
+            color: #e11d48;
+            border: 1px solid #fecdd3;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: #ffe4e6;
+        }
+
+        .app-version {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="logo.jpj.jpeg" alt="Logo" style="width: 38px; height: 38px; object-fit: contain; border-radius: 8px;">
+                <div class="logo-text">
+                    <h2>E-Govnt</h2>
+                    <span>Finance Department</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+                <a href="schemes.html" class="nav-item">
+                    <i class="fas fa-file-alt"></i> Schemes
+                </a>
+                <a href="resources.html" class="nav-item">
+                    <i class="fas fa-folder"></i> Resources
+                </a>
+                <a href="complaints.html" class="nav-item">
+                    <i class="fas fa-exclamation-triangle"></i> Complaints
+                </a>
+                <a href="funds.html" class="nav-item">
+                    <i class="fas fa-dollar-sign"></i> Funds
+                </a>
+                <a href="intelligence.html" class="nav-item">
+                    <i class="fas fa-robot"></i> AI Intelligence
+                </a>
+                <a href="settings.html" class="nav-item active">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </nav>
+            <div class="system-health">
+                <div class="health-header">
+                    <span>System Health</span>
+                    <span class="health-percent">85%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 85%;"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search settings...">
+                </div>
+                <div class="header-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                    <div class="user-profile">
+                        <img src="https://i.pravatar.cc/150?u=a042581f4e29026024d" alt="Profile" class="avatar">
+                    </div>
+                </div>
+            </header>
+
+            <div class="settings-content">
+                <div class="profile-header">
+                    <div class="profile-avatar-wrapper">
+                        <img src="https://i.pravatar.cc/150?u=a042581f4e29026024d" alt="Min. Robert Chen" class="profile-avatar">
+                        <div class="verify-badge"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="profile-info">
+                        <h1>Min. Robert Chen</h1>
+                        <span class="role">Administrator</span>
+                        <p class="dept">Department of Governance & Digital Infrastructure</p>
+                        <button class="btn-profile-public">View Public Profile</button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="signature-card">
+                        <div class="sig-icon">
+                            <i class="fas fa-pen-nib"></i>
+                        </div>
+                        <div class="sig-details">
+                            <h3>Digital Signature</h3>
+                            <div class="sig-status">Identity Verified</div>
+                        </div>
+                        <i class="fas fa-cog" style="margin-left: auto; color: var(--text-muted);"></i>
+                    </div>
+                    <div class="signature-display">
+                        <div class="sig-name">Robert Chen</div>
+                        <div class="sig-hash">Authenticated Official Hash: BF2B-9C0E-41A7</div>
+                    </div>
+                </div>
+
+                <div class="settings-group-title">Profile & Personal Info</div>
+                <div class="settings-list">
+                    <a href="#" class="settings-item">
+                        <div class="item-icon"><i class="fas fa-user"></i></div>
+                        <div class="item-info">
+                            <h4>Personal Details</h4>
+                            <p>Name, official bio, and photo</p>
+                        </div>
+                        <i class="fas fa-chevron-right item-arrow"></i>
+                    </a>
+                    <a href="#" class="settings-item">
+                        <div class="item-icon"><i class="fas fa-at"></i></div>
+                        <div class="item-info">
+                            <h4>Contact Information</h4>
+                            <p>Work email and phone verification</p>
+                        </div>
+                        <i class="fas fa-chevron-right item-arrow"></i>
+                    </a>
+                </div>
+
+                <div class="settings-group-title">Security & Access</div>
+                <div class="settings-list">
+                    <a href="#" class="settings-item">
+                        <div class="item-icon"><i class="fas fa-shield-alt"></i></div>
+                        <div class="item-info">
+                            <h4>Password & 2FA</h4>
+                            <p>Change password and biometrics</p>
+                        </div>
+                        <i class="fas fa-chevron-right item-arrow"></i>
+                    </a>
+                    <a href="#" class="settings-item">
+                        <div class="item-icon"><i class="fas fa-history"></i></div>
+                        <div class="item-info">
+                            <h4>Login History</h4>
+                            <p>Recent activity and device logs</p>
+                        </div>
+                        <i class="fas fa-chevron-right item-arrow"></i>
+                    </a>
+                </div>
+
+                <div class="settings-group-title">Preferences</div>
+                <div class="settings-list">
+                    <div class="settings-item">
+                        <div class="item-icon"><i class="fas fa-bell"></i></div>
+                        <div class="item-info">
+                            <h4>Notification Settings</h4>
+                            <p>Email, push, and urgent alerts</p>
+                        </div>
+                        <i class="fas fa-chevron-right item-arrow"></i>
+                    </div>
+                    <div class="settings-item">
+                        <div class="item-icon"><i class="fas fa-globe"></i></div>
+                        <div class="item-info">
+                            <h4>Language</h4>
+                            <p>English (US)</p>
+                        </div>
+                        <i class="fas fa-chevron-right item-arrow"></i>
+                    </div>
+                    <div class="settings-item">
+                        <div class="item-icon"><i class="fas fa-moon"></i></div>
+                        <div class="item-info">
+                            <h4>Appearance</h4>
+                            <p>System default</p>
+                        </div>
+                        <div class="toggle-switch active"></div>
+                    </div>
+                </div>
+
+                <div class="settings-group-title">Support & Legal</div>
+                <div class="settings-list">
+                    <a href="#" class="settings-item">
+                        <div class="item-icon"><i class="fas fa-question-circle"></i></div>
+                        <div class="item-info">
+                            <h4>Help Center</h4>
+                        </div>
+                        <i class="fas fa-external-link-alt item-arrow"></i>
+                    </a>
+                    <a href="#" class="settings-item">
+                        <div class="item-icon"><i class="fas fa-user-secret"></i></div>
+                        <div class="item-info">
+                            <h4>Privacy Policy</h4>
+                        </div>
+                        <i class="fas fa-chevron-right item-arrow"></i>
+                    </a>
+                </div>
+
+                <div class="logout-section">
+                    <button class="btn-logout">Logout of Session</button>
+                </div>
+
+                <div class="app-version">App Version 4.12.0 (Build 902)</div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

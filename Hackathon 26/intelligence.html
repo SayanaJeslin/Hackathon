@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Govnt - AI Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase Backend -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEXj8bzJsjSVF3AGTrYF8AZOY40VwENXc",
+            authDomain: "e-govnt.firebaseapp.com",
+            projectId: "e-govnt",
+            storageBucket: "e-govnt.firebasestorage.app",
+            messagingSenderId: "650213953905",
+            appId: "1:650213953905:web:fa9726e5bfefd5167666d0",
+            measurementId: "G-6N3BBJ9Q30"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+        window.db = db;
+    </script>
+    <style>
+        :root {
+            --intel-bg: #0a0f18;
+            --intel-surface: #111827;
+            --intel-border: #1f2937;
+            --intel-cyan: #00f2ff;
+            --intel-crimson: #f87171;
+            --intel-amber: #fbbf24;
+            --intel-text-dim: #94a3b8;
+        }
+
+        body {
+            background-color: var(--intel-bg);
+            color: white;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .intel-layout {
+            display: block;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .intel-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #0a0f18 0%, #0f172a 100%);
+            padding: 40px;
+        }
+
+        /* Radar Animation */
+        .radar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        .radar-circle {
+            width: 300px;
+            height: 300px;
+            border: 1px solid rgba(0, 242, 255, 0.1);
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radar-outer { width: 300px; height: 300px; border: 1px solid rgba(0, 242, 255, 0.1); border-radius: 50%; position: absolute; }
+        .radar-mid { width: 200px; height: 200px; border: 1px solid rgba(0, 242, 255, 0.1); border-radius: 50%; position: absolute; }
+        .radar-inner { width: 100px; height: 100px; border: 1px solid rgba(0, 242, 255, 0.2); border-radius: 50%; position: absolute; }
+
+        .radar-sweep {
+            width: 150px;
+            height: 150px;
+            background: conic-gradient(from 0deg, rgba(0, 242, 255, 0.4) 0deg, transparent 90deg);
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform-origin: bottom left;
+            border-radius: 100% 0 0 0;
+            animation: radar-sweep 4s linear infinite;
+        }
+
+        .radar-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--intel-cyan);
+            border-radius: 50%;
+            position: absolute;
+            box-shadow: 0 0 10px var(--intel-cyan);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes radar-sweep {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .intel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--intel-text-dim);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.2s;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--intel-border);
+        }
+
+        .back-btn:hover {
+            color: var(--intel-cyan);
+            background: rgba(0, 242, 255, 0.05);
+            border-color: var(--intel-cyan);
+        }
+
+        .node-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .node-pulse {
+            width: 10px;
+            height: 10px;
+            background: var(--intel-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--intel-cyan);
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .dps-meter {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .dps-value {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .dps-label {
+            color: var(--intel-text-dim);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Issue Cards */
+        .issues-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 40px 0 20px;
+        }
+
+        .issues-title-row h2 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .critical-count {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(248, 113, 113, 0.1);
+            padding: 4px 12px;
+            border-radius: 4px;
+            border: 1px solid rgba(248, 113, 113, 0.2);
+        }
+
+        .issue-card {
+            background-color: var(--intel-surface);
+            border: 1px solid var(--intel-border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .issue-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+        }
+
+        .issue-card.critical::before { background: var(--intel-crimson); }
+        .issue-card.warning::before { background: var(--intel-amber); }
+        .issue-card.info::before { background: var(--intel-cyan); }
+
+        .issue-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .issue-content { flex: 1; }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .issue-header h3 { font-size: 16px; font-weight: 700; }
+        .issue-time { color: var(--intel-text-dim); font-size: 12px; }
+
+        .issue-desc {
+            color: var(--intel-text-dim);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .ai-rec-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .ai-rec-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--intel-cyan);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .ai-rec-text { font-size: 13px; line-height: 1.4; margin-bottom: 16px; color: #e2e8f0; }
+
+        .intel-btn {
+            background: rgba(0, 242, 255, 0.1);
+            color: var(--intel-cyan);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            padding: 8px 24px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .intel-btn:hover { background: var(--intel-cyan); color: var(--intel-bg); }
+
+        /* Heatmap Section */
+        .heatmap-container {
+            background: var(--intel-surface);
+            border: 1px solid var(--intel-border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 40px;
+        }
+
+        .heatmap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .heatmap-title { font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+        .sat-link {
+            font-size: 10px;
+            color: var(--intel-cyan);
+            background: rgba(0, 242, 255, 0.05);
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 242, 255, 0.1);
+        }
+
+        .heatmap-visual {
+            height: 150px;
+            background: linear-gradient(0deg, rgba(0, 242, 255, 0) 0%, rgba(0, 242, 255, 0.05) 50%, rgba(0, 242, 255, 0) 100%);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.03);
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 2px;
+            padding: 2px;
+        }
+
+        .grid-cell { background: rgba(255,255,255,0.02); height: 100%; }
+        .grid-cell.hot { background: rgba(248, 113, 113, 0.2); box-shadow: inset 0 0 10px rgba(248, 113, 113, 0.3); }
+
+        .scan-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--intel-cyan);
+            box-shadow: 0 0 15px var(--intel-cyan);
+            animation: scan 3s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes scan {
+            from { top: -10%; }
+            to { top: 110%; }
+        }
+
+        .heatmap-footer {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .heat-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        /* Global Sidebar Override for Intelligence Page */
+        .intel-sidebar {
+            background-color: #0d1117;
+            border-right: 1px solid #1f2937;
+        }
+        .intel-sidebar .nav-item { color: #8b949e; }
+        .intel-sidebar .nav-item:hover { color: white; background: #161b22; }
+        .intel-sidebar .nav-item.active { background: #161b22; color: var(--intel-cyan); }
+        .intel-sidebar .logo-text h2 { color: white; }
+
+        /* Bottom Nav Interactivity */
+        .nav-icon-link {
+            color: var(--intel-text-dim);
+            font-size: 20px;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+        }
+
+        .nav-icon-link:hover {
+            color: var(--intel-cyan);
+            background: rgba(0, 242, 255, 0.05);
+            text-shadow: 0 0 10px var(--intel-cyan);
+        }
+
+        .nav-icon-link.active {
+            color: var(--intel-cyan);
+            text-shadow: 0 0 10px var(--intel-cyan);
+        }
+
+        /* Notification Popup */
+        .notification-overlay {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            width: 90%;
+            max-width: 400px;
+            background: var(--intel-surface);
+            border: 1px solid var(--intel-border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .notification-overlay.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .notif-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .notif-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--intel-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .close-notif {
+            color: var(--intel-text-dim);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .notif-item {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .notif-item:last-child { border-bottom: none; }
+        .notif-msg { font-size: 13px; color: #e2e8f0; margin-bottom: 4px; }
+        .notif-time { font-size: 11px; color: var(--intel-text-dim); }
+
+    </style>
+</head>
+<body>
+    <div class="intel-layout">
+
+        <!-- Main Content -->
+        <main class="intel-main">
+            <header class="intel-header">
+                <div>
+                    <h1 style="font-size: 24px; font-weight: 800; letter-spacing: 1px; color: var(--intel-cyan);">CITY INTELLIGENCE</h1>
+                    <div class="node-status">
+                        <div class="node-pulse"></div>
+                        <span>Real-time Node: Active</span>
+                    </div>
+                </div>
+                <a href="index.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </header>
+
+            <div class="radar-container">
+                <div class="radar-circle">
+                    <div class="radar-outer"></div>
+                    <div class="radar-mid"></div>
+                    <div class="radar-inner"></div>
+                    <div class="radar-sweep"></div>
+                    
+                    <!-- Radar Dotted Targets -->
+                    <div class="radar-dot" style="top: 20%; left: 40%"></div>
+                    <div class="radar-dot" style="top: 60%; left: 70%"></div>
+                    <div class="radar-dot" style="top: 40%; left: 20%"></div>
+                </div>
+
+                <div class="dps-meter">
+                    <div class="dps-label">Analyzing City Stream...</div>
+                    <div class="dps-value">98.4 <span style="font-size: 20px; color: var(--intel-text-dim);">% DPS</span></div>
+                </div>
+            </div>
+
+            <div class="issues-title-row">
+                <h2>Live Resource Issues</h2>
+                <div class="critical-count">4 CRITICAL</div>
+            </div>
+
+            <!-- Issue Cards -->
+            <div class="issue-card critical">
+                <div class="issue-icon" style="color: var(--intel-crimson);"><i class="fas fa-heart"></i></div>
+                <div class="issue-content">
+                    <div class="issue-header">
+                        <h3>Critical Water Scarcity</h3>
+                        <span class="issue-time">01m ago</span>
+                    </div>
+                    <p class="issue-desc">Ward 4 Reservoir levels at 12%. Emergency depletion rate detected.</p>
+                    
+                    <div class="ai-rec-box">
+                        <div class="ai-rec-title"><i class="fas fa-circle" style="font-size: 8px;"></i> AI Recommendation</div>
+                        <p class="ai-rec-text">Activate desalination sub-station 4 and restrict non-essential industrial flow in District 4.</p>
+                        <button class="intel-btn">Initiate Reallocation</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="issue-card warning">
+                <div class="issue-icon" style="color: var(--intel-amber);"><i class="fas fa-sun"></i></div>
+                <div class="issue-content">
+                    <div class="issue-header">
+                        <h3>Extreme Soil Aridity</h3>
+                        <span class="issue-time">25m ago</span>
+                    </div>
+                    <p class="issue-desc">Agricultural Sector B showing extreme dryness via satellite telemetry.</p>
+                    <div style="display: flex; gap: 8px;">
+                        <span style="background: rgba(251, 191, 36, 0.1); color: var(--intel-amber); font-size: 10px; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(251, 191, 36, 0.2);">High Risk</span>
+                        <span style="color: var(--intel-text-dim); font-size: 10px;">Sensor 12-Terra Active</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="issue-card critical">
+                <div class="issue-icon" style="color: #f87171;"><i class="fas fa-shopping-cart"></i></div>
+                <div class="issue-content">
+                    <div class="issue-header">
+                        <h3>Supply Chain Deficit</h3>
+                        <span class="issue-time">15m ago</span>
+                    </div>
+                    <p class="issue-desc">Grain reserves in District 7 below safety threshold (8.2%).</p>
+                </div>
+            </div>
+
+            <div class="issue-card info">
+                <div class="issue-icon" style="color: var(--intel-cyan);"><i class="fas fa-arrow-down"></i></div>
+                <div class="issue-content">
+                    <div class="issue-header">
+                        <h3>Drainage Obstruction</h3>
+                        <span class="issue-time">08m ago</span>
+                    </div>
+                    <p class="issue-desc">Blockage detected in Main Canal sector 9. High overflow risk.</p>
+                </div>
+            </div>
+
+            <div class="heatmap-container">
+                <div class="heatmap-header">
+                    <h2 class="heatmap-title">Predictive Resource Risk Heatmap</h2>
+                    <span class="sat-link">ENV-SAT LINK 88-X</span>
+                </div>
+                <div class="heatmap-visual">
+                    <div class="scan-line"></div>
+                    <!-- Grid Cells -->
+                    <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell hot"></div>
+                    <div class="grid-cell"></div><div class="grid-cell hot"></div><div class="grid-cell"></div>
+                    <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+                    <div class="grid-cell hot"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+                </div>
+                <div class="heatmap-footer">
+                    <div class="heat-dot" style="background: var(--intel-amber)"></div>
+                    <div class="heat-dot" style="background: var(--intel-crimson)"></div>
+                    <div class="heat-dot" style="background: var(--intel-cyan)"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Nav Bar Mobile Style -->
+            <div style="display: flex; justify-content: space-around; padding: 24px 0 0; margin-top: 40px; border-top: 1px solid var(--intel-border);">
+                <a href="index.html" class="nav-icon-link" title="Home">
+                    <i class="fas fa-home"></i>
+                </a>
+                <a href="intelligence.html" class="nav-icon-link active" title="Insights">
+                    <i class="fas fa-chart-bar"></i>
+                </a>
+                <div class="nav-icon-link" id="notif-trigger" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <a href="settings.html" class="nav-icon-link" title="Profile">
+                    <i class="fas fa-user"></i>
+                </a>
+            </div>
+
+            <!-- Notification Overlay -->
+            <div class="notification-overlay" id="notif-overlay">
+                <div class="notif-header">
+                    <span class="notif-title">System Insights</span>
+                    <i class="fas fa-times close-notif" id="close-notif"></i>
+                </div>
+                <div class="notif-content">
+                    <div class="notif-item">
+                        <p class="notif-msg">Atmospheric sensors detect rising humidity in Ward 8. Rainfall probability: 84%.</p>
+                        <span class="notif-time">Just now</span>
+                    </div>
+                    <div class="notif-item">
+                        <p class="notif-msg">AI optimization complete for Solar Grid 4. Efficiency increased by 12%.</p>
+                        <span class="notif-time">12m ago</span>
+                    </div>
+                    <div class="notif-item">
+                        <p class="notif-msg">New structural anomaly report submitted for Bridge 12. Verification pending.</p>
+                        <span class="notif-time">1h ago</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const notifTrigger = document.getElementById('notif-trigger');
+        const notifOverlay = document.getElementById('notif-overlay');
+        const closeNotif = document.getElementById('close-notif');
+
+        notifTrigger.addEventListener('click', () => {
+            notifOverlay.classList.toggle('show');
+        });
+
+        closeNotif.addEventListener('click', () => {
+            notifOverlay.classList.remove('show');
+        });
+
+        // Close on outside click
+        document.addEventListener('click', (e) => {
+            if (!notifOverlay.contains(e.target) && !notifTrigger.contains(e.target)) {
+                notifOverlay.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Govnt - Grievance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase Backend -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEXj8bzJsjSVF3AGTrYF8AZOY40VwENXc",
+            authDomain: "e-govnt.firebaseapp.com",
+            projectId: "e-govnt",
+            storageBucket: "e-govnt.firebasestorage.app",
+            messagingSenderId: "650213953905",
+            appId: "1:650213953905:web:fa9726e5bfefd5167666d0",
+            measurementId: "G-6N3BBJ9Q30"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+        window.db = db;
+    </script>
+    <style>
+        /* Specific styles for Complaints page */
+        .comp-header-nav {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .comp-header-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding-bottom: 24px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .comp-header-nav a.active {
+            color: var(--primary-orange);
+            border-bottom-color: var(--primary-orange);
+        }
+
+        .comp-header-nav a:hover:not(.active) {
+            color: var(--text-main);
+        }
+
+        .comp-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .comp-stat-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .comp-stat-card.outline-alert {
+            border-color: var(--primary-orange);
+            background-color: white;
+        }
+
+        .comp-stat-card.solid-alert {
+            background-color: var(--primary-orange);
+            color: white;
+            border: none;
+        }
+
+        .comp-stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .comp-stat-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .comp-stat-card.solid-alert .comp-stat-title {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .comp-stat-icon {
+            color: #cbd5e1;
+            font-size: 18px;
+        }
+
+        .comp-stat-card.outline-alert .comp-stat-icon {
+            color: var(--primary-orange);
+        }
+
+        .comp-stat-card.solid-alert .comp-stat-icon {
+            color: white;
+        }
+
+        .comp-stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .comp-stat-trend {
+            font-size: 13px;
+            font-weight: 500;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .comp-stat-trend.alert {
+            color: var(--primary-orange);
+        }
+
+        .action-required-badge {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        /* Complaints Table */
+        .filter-tabs {
+            display: flex;
+            gap: 16px;
+            margin-right: 24px;
+        }
+
+        .filter-tab {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .filter-tab.active {
+            color: var(--primary-orange);
+            background-color: #fff2ed;
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-color);
+            background-color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+        }
+
+        .comp-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comp-table th {
+            text-align: left;
+            padding: 16px 24px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comp-table td {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        .comp-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .comp-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .comp-user h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .comp-user p {
+            font-size: 12px;
+            color: var(--text-light);
+            font-family: monospace;
+        }
+
+        .comp-category {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .comp-category i {
+            color: var(--primary-orange);
+        }
+
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-badge.critical {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .priority-badge.high {
+            background-color: #fef3c7;
+            color: #b45309;
+        }
+
+        .priority-badge.normal {
+            background-color: #f1f5f9;
+            color: #64748b;
+        }
+
+        .status-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.in-progress {
+            background-color: #3b82f6;
+        }
+
+        .status-dot.new {
+            background-color: #cbd5e1;
+        }
+
+        .status-dot.resolved {
+            background-color: #10b981;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .comp-bottom-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .res-rate-item {
+            margin-bottom: 24px;
+        }
+
+        .res-rate-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .rate-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .rate-header .percent {
+            color: var(--primary-orange);
+            font-weight: 600;
+        }
+
+        .sys-status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sys-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .sys-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sys-icon.green {
+            background-color: #ecfdf5;
+            color: #10b981;
+        }
+
+        .sys-icon.yellow {
+            background-color: #fffbeb;
+            color: #d97706;
+        }
+
+        .sys-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sys-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* 3D Heatmap Animation */
+        .heatmap-section {
+            padding: 0;
+            margin-bottom: 24px;
+            overflow: hidden;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+        .heatmap-container {
+            perspective: 1200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .map-3d-anim {
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s ease;
+            transform-style: preserve-3d;
+            animation: float-3d 6s ease-in-out infinite;
+        }
+
+        .map-3d-anim:hover {
+            transform: scale(1.02) rotateX(5deg) rotateY(-5deg);
+            box-shadow: -10px 30px 50px rgba(0, 0, 0, 0.3);
+            animation-play-state: paused;
+        }
+
+        @keyframes float-3d {
+            0% { transform: translateY(0px) rotateX(2deg) rotateY(0deg); }
+            50% { transform: translateY(-15px) rotateX(-2deg) rotateY(3deg); }
+            100% { transform: translateY(0px) rotateX(2deg) rotateY(0deg); }
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .complaint-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .detail-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .description-box {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #475569;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="logo.jpj.jpeg" alt="Logo"
+                    style="width: 38px; height: 38px; object-fit: contain; border-radius: 8px;">
+                <div class="logo-text">
+                    <h2>E-Govnt</h2>
+                    <span>Finance Department</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+                <a href="schemes.html" class="nav-item">
+                    <i class="fas fa-file-alt"></i> Schemes
+                </a>
+                <a href="resources.html" class="nav-item">
+                    <i class="fas fa-folder"></i> Resources
+                </a>
+                <a href="complaints.html" class="nav-item active">
+                    <i class="fas fa-exclamation-triangle"></i> Complaints
+                </a>
+                <a href="funds.html" class="nav-item">
+                    <i class="fas fa-dollar-sign"></i> Funds
+                </a>
+                <a href="intelligence.html" class="nav-item">
+                    <i class="fas fa-robot"></i> AI Intelligence
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </nav>
+            <div class="system-health">
+                <div class="health-header">
+                    <span>System Health</span>
+                    <span class="health-percent">85%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 85%;"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header Nav variant for Complaints -->
+            <header class="top-nav" style="justify-content: space-between;">
+                <div style="display: flex; align-items: center; height: 100%;">
+                    <a href="complaints.html" class="nav-logo" style="display: flex; align-items: center; gap: 8px;">
+                        <img src="logo.jpj.jpeg" alt="Logo" style="width: 24px; height: 24px; object-fit: contain;">
+                        <span class="nav-logo-text">E-Govnt Resolve</span>
+                    </a>
+
+                    <div class="search-bar" style="width: 250px; margin-right: 48px;">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search complaints...">
+                    </div>
+
+                    <div class="comp-header-nav" style="height: 100%; align-items: flex-end;">
+                        <a href="complaints.html" class="active">Dashboard</a>
+                        <a href="#">Complaints</a>
+                        <a href="#">Analytics</a>
+                        <a href="#">Users</a>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 24px;">
+                    <button class="notification-btn"><i class="fas fa-bell"></i></button>
+                    <button class="notification-btn"><i class="fas fa-cog"></i></button>
+                    <div
+                        style="width: 32px; height: 32px; border-radius: 50%; background-color: #ffedd5; color: #ea580c; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px;">
+                        AD</div>
+                </div>
+            </header>
+
+            <div class="dashboard">
+                <div class="dashboard-header" style="align-items: center; margin-bottom: 24px;">
+                    <div>
+                        <h1>Grievance Dashboard</h1>
+                        <p>System oversight for central city district management</p>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn-outline">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <button class="btn-primary">
+                            <i class="fas fa-plus"></i> New Complaint
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="comp-stats-grid">
+                    <div class="comp-stat-card">
+                        <div class="comp-stat-header">
+                            <span class="comp-stat-title">TOTAL COMPLAINTS</span>
+                            <i class="far fa-file-alt comp-stat-icon"></i>
+                        </div>
+                        <div class="comp-stat-value">1,482</div>
+                        <div class="comp-stat-trend"><i class="fas fa-chart-line"></i> 12.5%</div>
+                    </div>
+
+                    <div class="comp-stat-card">
+                        <div class="comp-stat-header">
+                            <span class="comp-stat-title">RESOLVED</span>
+                            <i class="far fa-check-square comp-stat-icon"></i>
+                        </div>
+                        <div class="comp-stat-value">942</div>
+                        <div class="comp-stat-trend"><i class="fas fa-chart-line"></i> 8.1%</div>
+                    </div>
+
+                    <div class="comp-stat-card outline-alert">
+                        <div class="comp-stat-header">
+                            <span class="comp-stat-title" style="color: var(--text-main);">PENDING</span>
+                            <i class="far fa-clipboard comp-stat-icon"></i>
+                        </div>
+                        <div class="comp-stat-value">438</div>
+                        <div class="comp-stat-trend alert"><i class="fas fa-chart-line"></i> 2.4%</div>
+                    </div>
+
+                    <div class="comp-stat-card solid-alert">
+                        <div class="comp-stat-header">
+                            <span class="comp-stat-title">HIGH PRIORITY</span>
+                            <i class="fas fa-exclamation comp-stat-icon"></i>
+                        </div>
+                        <div class="comp-stat-value">102</div>
+                        <div><span class="action-required-badge">Action Required</span></div>
+                    </div>
+                </div>
+
+                <!-- Community Problem Heatmap -->
+                <div class="card heatmap-section">
+                    <div class="heatmap-container">
+                        <img src="heatmap.jpg" alt="Community Problem Heatmap" class="map-3d-anim">
+                    </div>
+                </div>
+
+                <!-- Recent Complaints Table -->
+                <div class="card" style="padding: 0; margin-bottom: 24px;">
+                    <div class="card-header"
+                        style="padding: 24px; margin-bottom: 0; border-bottom: 1px solid var(--border-color); align-items: center;">
+                        <h2 style="font-size: 18px;">Recent Complaints</h2>
+                        <div style="display: flex; align-items: center;">
+                            <div class="filter-tabs">
+                                <span class="filter-tab active" onclick="filterComplaints('all', this)">All</span>
+                                <span class="filter-tab" onclick="filterComplaints('today', this)">Today</span>
+                                <span class="filter-tab" onclick="filterComplaints('weekly', this)">Weekly</span>
+                            </div>
+                            <button class="btn-outline">
+                                <i class="fas fa-download"></i> Export Data
+                            </button>
+                        </div>
+                    </div>
+                    <table class="comp-table">
+                        <thead>
+                            <tr>
+                                <th>CITIZEN NAME</th>
+                                <th>CATEGORY</th>
+                                <th>DATE LOGGED</th>
+                                <th>PRIORITY</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                    <div
+                        style="padding: 24px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color);">
+                        <div style="font-size: 13px; color: var(--text-muted);">Showing 4 of 438 pending complaints
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn-outline">Previous</button>
+                            <button class="btn-outline">Next</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Grid -->
+                <div class="comp-bottom-grid">
+                    <div class="card">
+                        <div class="card-header" style="margin-bottom: 24px;">
+                            <h2 style="font-size: 16px;">Department Resolution Rates</h2>
+                            <i class="fas fa-chart-bar" style="color: #cbd5e1;"></i>
+                        </div>
+                        <div>
+                            <div class="res-rate-item">
+                                <div class="rate-header">
+                                    <span>Public Works</span>
+                                    <span class="percent">82%</span>
+                                </div>
+                                <div class="progress-bar" style="margin-top:0; height:8px;">
+                                    <div class="progress-fill" style="width: 82%;"></div>
+                                </div>
+                            </div>
+                            <div class="res-rate-item">
+                                <div class="rate-header">
+                                    <span>Utilities</span>
+                                    <span class="percent">64%</span>
+                                </div>
+                                <div class="progress-bar" style="margin-top:0; height:8px;">
+                                    <div class="progress-fill" style="width: 64%;"></div>
+                                </div>
+                            </div>
+                            <div class="res-rate-item">
+                                <div class="rate-header">
+                                    <span>Sanitation</span>
+                                    <span class="percent">95%</span>
+                                </div>
+                                <div class="progress-bar" style="margin-top:0; height:8px;">
+                                    <div class="progress-fill" style="width: 95%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header" style="margin-bottom: 24px;">
+                            <h2 style="font-size: 16px;">System Status</h2>
+                        </div>
+                        <div class="sys-status-list">
+                            <div class="sys-item">
+                                <div class="sys-icon green"><i class="fas fa-database"></i></div>
+                                <div class="sys-info">
+                                    <h4>API Services</h4>
+                                    <p>All systems operational</p>
+                                </div>
+                            </div>
+                            <div class="sys-item">
+                                <div class="sys-icon green"><i class="fas fa-server"></i></div>
+                                <div class="sys-info">
+                                    <h4>Complaint Registry</h4>
+                                    <p>Syncing real-time (0.4ms)</p>
+                                </div>
+                            </div>
+                            <div class="sys-item">
+                                <div class="sys-icon yellow"><i class="fas fa-envelope"></i></div>
+                                <div class="sys-info">
+                                    <h4>Email Notifier</h4>
+                                    <p>Queue: 14 pending</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <footer class="footer"
+                style="padding: 24px 32px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); background-color: var(--bg-surface); margin-top: auto;">
+                <div>© 2023 E-Govnt Resolve. Government Grievance Management Portal.</div>
+                <div style="display: flex; gap: 24px;">
+                    <a href="#" style="color: var(--text-muted); text-decoration: none;">Documentation</a>
+                    <a href="#" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+                    <a href="#" style="color: var(--text-muted); text-decoration: none;">System Health</a>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Complaint Detail Modal -->
+    <div class="modal-overlay" id="complaintModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Complaint Details</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const complaintsData = [
+            {
+                id: 1, name: "James Smith", initials: "JS", ref: "#GR-9842", category: "Public Works", 
+                date: "Mar 14, 2026", priority: "critical", status: "in-progress", 
+                description: "Major pothole reported on Central Avenue. Causing traffic delays and potential vehicle damage. Immediate repair requested."
+            },
+            {
+                id: 2, name: "Maria Rodriguez", initials: "MR", ref: "#GR-9841", category: "Utilities", 
+                date: "Mar 14, 2026", priority: "high", status: "new", 
+                description: "Street lights on 4th Street have been flickering for 2 days. Significant sections are now completely dark at night."
+            },
+            {
+                id: 3, name: "Liam Wilson", initials: "LW", ref: "#GR-9840", category: "Sanitation", 
+                date: "Mar 11, 2026", priority: "normal", status: "resolved", 
+                description: "Missed garbage collection for three houses in the cul-de-sac. Neighborhood smells quite bad."
+            },
+            {
+                id: 4, name: "Anita Thomas", initials: "AT", ref: "#GR-9839", category: "Public Works", 
+                date: "Mar 10, 2026", priority: "critical", status: "in-progress", 
+                description: "Broken water main leaking onto the sidewalk near the park entrance. Creating a slipping hazard."
+            },
+            {
+                id: 5, name: "Robert Chen", initials: "RC", ref: "#GR-9838", category: "Sanitation", 
+                date: "Mar 05, 2026", priority: "normal", status: "resolved", 
+                description: "Requesting additional recycling bins for the community center."
+            }
+        ];
+
+        function renderTable(data) {
+            const tbody = document.getElementById('complaintTableBody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div class="comp-user">
+                            <div class="comp-avatar">${item.initials}</div>
+                            <div>
+                                <h4>${item.name}</h4>
+                                <p>REF: ${item.ref}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="comp-category">
+                            ${getCategoryIcon(item.category)} ${item.category}
+                        </div>
+                    </td>
+                    <td style="color: var(--text-muted); font-size: 13px;">${item.date}</td>
+                    <td><span class="priority-badge ${item.priority}">${item.priority.toUpperCase()}</span></td>
+                    <td>
+                        <div class="status-cell">
+                            <span class="status-dot ${item.status}"></span> ${formatStatus(item.status)}
+                        </div>
+                    </td>
+                    <td><button class="action-btn" onclick="viewComplaint(${item.id})"><i class="fas fa-eye"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getCategoryIcon(cat) {
+            if(cat === 'Public Works') return '<i class="fas fa-tools"></i>';
+            if(cat === 'Utilities') return '<i class="fas fa-bolt"></i>';
+            if(cat === 'Sanitation') return '<i class="fas fa-trash-alt"></i>';
+            return '<i class="fas fa-file-alt"></i>';
+        }
+
+        function formatStatus(status) {
+            return status.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        function filterComplaints(type, btn) {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+
+            let filtered = [];
+            if(type === 'all') {
+                filtered = complaintsData;
+            } else if(type === 'today') {
+                filtered = complaintsData.filter(c => c.date === 'Mar 14, 2026');
+            } else if(type === 'weekly') {
+                // Simplified for demo: everything from March 7-14
+                filtered = complaintsData.filter(c => {
+                    const dayStr = c.date.split(' ')[1].replace(',', '');
+                    const day = parseInt(dayStr);
+                    return day >= 7 && day <= 14;
+                });
+            }
+            renderTable(filtered);
+        }
+
+        function viewComplaint(id) {
+            const complaint = complaintsData.find(c => c.id === id);
+            const body = document.getElementById('modalBody');
+            
+            body.innerHTML = `
+                <div class="complaint-detail-row">
+                    <span class="detail-label">Citizen</span>
+                    <span class="detail-value">${complaint.name} (${complaint.ref})</span>
+                </div>
+                <div class="complaint-detail-row">
+                    <span class="detail-label">Category</span>
+                    <span class="detail-value">${complaint.category}</span>
+                </div>
+                <div class="complaint-detail-row">
+                    <span class="detail-label">Date Logged</span>
+                    <span class="detail-value">${complaint.date}</span>
+                </div>
+                <div class="complaint-detail-row">
+                    <span class="detail-label">Priority</span>
+                    <span class="detail-value" style="color:${complaint.priority === 'critical' ? '#b91c1c' : '#b45309'}">${complaint.priority.toUpperCase()}</span>
+                </div>
+                <div class="detail-label" style="margin-top:10px">Description</div>
+                <div class="description-box">${complaint.description}</div>
+                <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+                    <button class="btn-primary" onclick="closeModal()">Close Details</button>
+                </div>
+            `;
+            
+            document.getElementById('complaintModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('complaintModal').style.display = 'none';
+        }
+
+        window.onload = () => renderTable(complaintsData);
+    </script>
+</body>
+
+</html>

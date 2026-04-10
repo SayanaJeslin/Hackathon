@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Govnt - Schemes & Welfare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase Backend -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEXj8bzJsjSVF3AGTrYF8AZOY40VwENXc",
+            authDomain: "e-govnt.firebaseapp.com",
+            projectId: "e-govnt",
+            storageBucket: "e-govnt.firebasestorage.app",
+            messagingSenderId: "650213953905",
+            appId: "1:650213953905:web:fa9726e5bfefd5167666d0",
+            measurementId: "G-6N3BBJ9Q30"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+        window.db = db;
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Specific styles for Schemes page */
+        .schemes-layout {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f8fafc;
+        }
+
+        .schemes-sidebar {
+            width: 260px;
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            height: 100%;
+        }
+
+        .schemes-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 15px;
+            line-height: 1.2;
+        }
+
+        .schemes-logo i {
+            color: var(--primary-orange);
+            font-size: 20px;
+        }
+
+        .sub-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-left: 12px;
+            margin-top: 8px;
+            padding-left: 16px;
+            border-left: 2px solid #e2e8f0;
+        }
+
+        .sub-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .sub-menu-item.active {
+            background-color: var(--primary-orange);
+            color: white;
+            box-shadow: 0 2px 4px rgba(240, 90, 40, 0.2);
+        }
+
+        .sub-menu-item:hover:not(.active) {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .sub-menu-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+            margin: 16px 0 8px 16px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .schemes-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sch-header-left h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .sch-breadcrumb {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .sch-breadcrumb span {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .sch-header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sch-search {
+            display: flex;
+            align-items: center;
+            background-color: #f1f5f9;
+            padding: 10px 16px;
+            border-radius: 20px;
+            width: 250px;
+            gap: 12px;
+        }
+
+        .sch-search input {
+            border: none;
+            background: none;
+            outline: none;
+            width: 100%;
+            font-size: 13px;
+        }
+
+        .sch-content {
+            padding: 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .sch-stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .sch-stat-card {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+        }
+
+        .sch-stat-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .sch-stat-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .sch-stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .sch-stat-trend {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .sch-stat-trend.green {
+            color: #10b981;
+        }
+
+        .sch-stat-trend.grey {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .sch-stat-trend.orange {
+            color: #d97706;
+        }
+
+        .sch-filters-bar {
+            display: flex;
+            gap: 16px;
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 32px;
+            align-items: center;
+        }
+
+        .sch-filter-group {
+            flex: 1;
+        }
+
+        .sch-filter-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .sch-select {
+            width: 100%;
+            padding: 8px 0;
+            border: none;
+            border-bottom: 1px solid #e2e8f0;
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .sch-apply-btn {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            height: fit-content;
+            margin-top: 18px;
+        }
+
+        .sch-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sch-item {
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .sch-card {
+            background: white;
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sch-card-cover {
+            width: 100%;
+            height: 160px;
+            background-size: cover;
+            background-position: center;
+            background-color: #f1f5f9;
+        }
+
+        .sch-card-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .sch-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .sch-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .sch-cat-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sch-cat-badge.agri {
+            background-color: #ffedd5;
+            color: #c2410c;
+        }
+
+        .sch-cat-badge.edu {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .sch-cat-badge.health {
+            background-color: #fdf4ff;
+            color: #a21caf;
+        }
+
+        .sch-cat-badge.house {
+            background-color: #fffbeb;
+            color: #d97706;
+        }
+
+        .sch-cat-badge.env {
+            background-color: #f0fdf4;
+            color: #15803d;
+        }
+
+        .sch-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .sch-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .sch-status-dot.active {
+            background-color: #10b981;
+        }
+
+        .sch-status-dot.paused {
+            background-color: #f59e0b;
+        }
+
+        .sch-status-dot.upcoming {
+            background-color: #94a3b8;
+        }
+
+        .sch-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.3;
+            color: var(--text-main);
+            padding-right: 40px;
+        }
+
+        .sch-card-icon {
+            position: absolute;
+            right: 24px;
+            top: 60px;
+            font-size: 32px;
+            opacity: 0.1;
+            color: var(--text-main);
+        }
+
+        .sch-card-icon.agri {
+            color: #c2410c;
+            opacity: 0.15;
+        }
+
+        .sch-card-icon.edu {
+            color: #1d4ed8;
+            opacity: 0.1;
+        }
+
+        .sch-card-icon.health {
+            color: #a21caf;
+            opacity: 0.1;
+        }
+
+        .sch-card-icon.house {
+            color: #d97706;
+            opacity: 0.1;
+        }
+
+        .sch-card-icon.env {
+            color: #15803d;
+            opacity: 0.1;
+        }
+
+        .sch-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            flex-grow: 1;
+            margin-bottom: 24px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .sch-card-metrics {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .sch-metric-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .sch-metric-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .sch-card-link {
+            display: block;
+            text-align: center;
+            background-color: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .sch-card-link:hover {
+            background-color: #f1f5f9;
+        }
+
+        .sch-card-add {
+            border: 2px dashed #cbd5e1;
+            background-color: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: none;
+            cursor: pointer;
+            padding: 24px;
+        }
+
+        .sch-card-add:hover {
+            border-color: var(--primary-orange);
+            background-color: #fff2ed;
+        }
+
+        .sch-card-add-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .sch-card-add:hover .sch-card-add-icon {
+            background-color: var(--primary-orange);
+            color: white;
+        }
+
+        .sch-card-add h3 {
+            padding: 0;
+            margin-bottom: 8px;
+        }
+
+        .sch-card-add p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .scheme-modal {
+            background: white;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .scheme-modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .modal-title-area h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .close-modal {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .close-modal:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .modal-body {
+            padding: 32px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 40px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-orange);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-section {
+            margin-bottom: 32px;
+        }
+
+        .detail-section p {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .advantage-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .advantage-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .advantage-item i {
+            color: #10b981;
+            margin-top: 4px;
+        }
+
+        .app-steps {
+            background: #f8fafc;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .step-item:last-child { margin-bottom: 0; }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            background: white;
+            border: 2px solid var(--primary-orange);
+            color: var(--primary-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .step-text h4 { font-size: 14px; margin-bottom: 4px; }
+        .step-text p { font-size: 12px; color: var(--text-muted); margin: 0; }
+
+        .modal-chart-container {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #f1f5f9;
+            height: 250px;
+        }
+
+        .insight-card {
+            background: #fff7ed;
+            border: 1px solid #ffedd5;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .insight-card h4 {
+            color: #c2410c;
+            font-size: 13px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .insight-card p {
+            font-size: 12px;
+            color: #9a3412;
+            margin: 0;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Main E-Govnt Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="logo.jpj.jpeg" alt="Logo" style="width: 38px; height: 38px; object-fit: contain; border-radius: 8px;">
+                <div class="logo-text">
+                    <h2>E-Govnt</h2>
+                    <span>Finance Department</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+                <div
+                    style="background-color: #f8fafc; margin: 4px 8px; border-radius: 12px; padding: 4px 0 16px; border: 1px solid var(--border-color);">
+                    <a href="schemes.html" class="nav-item active" style="margin: 0 8px;">
+                        <i class="fas fa-file-alt"></i> Schemes
+                    </a>
+
+                    <div class="sub-menu-title">Management Console</div>
+                    <div class="sub-menu">
+                        <a href="#" class="sub-menu-item" onclick="filterSchemes(event, 'dashboard')">
+                            <i class="fas fa-th-large"></i> Dashboard
+                        </a>
+                        <a href="#" class="sub-menu-item active" onclick="filterSchemes(event, 'schemes')">
+                            <i class="fas fa-file-alt"></i> Schemes
+                        </a>
+                        <a href="#" class="sub-menu-item" onclick="filterSchemes(event, 'applications')">
+                            <i class="fas fa-check-circle"></i> Applications
+                        </a>
+                        <a href="#" class="sub-menu-item" onclick="filterSchemes(event, 'reports')">
+                            <i class="fas fa-chart-bar"></i> Reports
+                        </a>
+                        <div class="sub-menu-title" style="margin-top: 16px;">System</div>
+                        <a href="#" class="sub-menu-item" onclick="filterSchemes(event, 'users')">
+                            <i class="fas fa-users"></i> Users
+                        </a>
+                    </div>
+                </div>
+
+                <a href="resources.html" class="nav-item">
+                    <i class="fas fa-folder"></i> Resources
+                </a>
+                <a href="complaints.html" class="nav-item">
+                    <i class="fas fa-exclamation-triangle"></i> Complaints
+                </a>
+                <a href="funds.html" class="nav-item">
+                    <i class="fas fa-dollar-sign"></i> Funds
+                </a>
+                <a href="intelligence.html" class="nav-item">
+                    <i class="fas fa-robot"></i> AI Intelligence
+                </a>
+            </nav>
+            <div class="system-health">
+                <div class="health-header">
+                    <span>System Health</span>
+                    <span class="health-percent">85%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 85%;"></div>
+                </div>
+            </div>
+
+            <div class="sch-user-profile"
+                style="margin: auto 16px 16px; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background-color: #f8fafc; border: 1px solid var(--border-color);">
+                <div class="sch-avatar"
+                    style="width: 36px; height: 36px; border-radius: 50%; background-color: #ffedd5; color: #ea580c; display: flex; align-items: center; justify-content: center; font-weight: 600;">
+                    AT</div>
+                <div class="sch-user-info">
+                    <h4 style="font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 2px;">Alex
+                        Thompson</h4>
+                    <p style="font-size: 11px; color: var(--text-muted);">Senior Admin</p>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Main Content Area containing the Schemes App -->
+        <main class="main-content">
+            <div class="schemes-layout">
+                <!-- Schemes Content -->
+                <div class="schemes-main">
+                    <header class="sch-header">
+                        <div class="sch-header-left">
+                            <h1>Scheme Management</h1>
+                            <div class="sch-breadcrumb">Console > <span>All Schemes</span></div>
+                        </div>
+                        <div class="sch-header-right">
+                            <div class="sch-search">
+                                <i class="fas fa-search" style="color: var(--text-muted)"></i>
+                                <input type="text" placeholder="Quick search...">
+                            </div>
+                            <button class="btn-primary" style="padding: 10px 16px;">
+                                <i class="fas fa-plus"></i> Add New Scheme
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="sch-content">
+                        <!-- Stats Row -->
+                        <div class="sch-stats-row">
+                            <div class="sch-stat-card">
+                                <span class="sch-stat-title">TOTAL ACTIVE SCHEMES</span>
+                                <div class="sch-stat-main">
+                                    <span class="sch-stat-value">42</span>
+                                    <span class="sch-stat-trend green"><i class="fas fa-arrow-up"></i> 4%</span>
+                                </div>
+                            </div>
+                            <div class="sch-stat-card">
+                                <span class="sch-stat-title">TOTAL BUDGET</span>
+                                <div class="sch-stat-main">
+                                    <span class="sch-stat-value">$2.4B</span>
+                                    <span class="sch-stat-trend grey">FY 2024</span>
+                                </div>
+                            </div>
+                            <div class="sch-stat-card">
+                                <span class="sch-stat-title">TOTAL BENEFICIARIES</span>
+                                <div class="sch-stat-main">
+                                    <span class="sch-stat-value">1.8M</span>
+                                    <span class="sch-stat-trend green"><i class="fas fa-arrow-up"></i> 12%</span>
+                                </div>
+                            </div>
+                            <div class="sch-stat-card">
+                                <span class="sch-stat-title">PENDING APPROVAL</span>
+                                <div class="sch-stat-main">
+                                    <span class="sch-stat-value">7</span>
+                                    <span class="sch-stat-trend orange" style="font-weight: 600;">Requires Action</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="sch-filters-bar">
+                            <div class="sch-filter-group">
+                                <span class="sch-filter-label">CATEGORY</span>
+                                <select class="sch-select">
+                                    <option>All Categories</option>
+                                </select>
+                            </div>
+                            <div class="sch-filter-group">
+                                <span class="sch-filter-label">STATUS</span>
+                                <select class="sch-select">
+                                    <option>Active</option>
+                                    <option>Paused</option>
+                                    <option>Upcoming</option>
+                                </select>
+                            </div>
+                            <div class="sch-filter-group">
+                                <span class="sch-filter-label">ELIGIBILITY</span>
+                                <select class="sch-select">
+                                    <option>All Beneficiaries</option>
+                                </select>
+                            </div>
+                            <button class="sch-apply-btn">
+                                <i class="fas fa-filter"></i> Apply Filters
+                            </button>
+                        </div>
+
+                        <!-- Grid -->
+                        <div class="sch-grid">
+                            <!-- Card 1 -->
+                            <div class="sch-card sch-item" data-category="schemes" style="animation-delay: 0.1s;">
+                                <div class="sch-card-cover"
+                                    style="background-image: url('solar%20agriculture.jpj.png');">
+                                </div>
+                                <div class="sch-card-body">
+                                    <div class="sch-card-header">
+                                        <span class="sch-cat-badge agri">AGRICULTURE</span>
+                                        <div class="sch-status" style="color: #10b981;">
+                                            <span class="sch-status-dot active"></span> ACTIVE
+                                        </div>
+                                    </div>
+                                    <h3>Solar Agriculture Grant</h3>
+                                    <i class="fas fa-tractor sch-card-icon agri" style="top: 180px;"></i>
+                                    <p>Providing subsidies for high-efficiency solar pumps to small-scale farmers in
+                                        rural districts to improve irrigation sustainability.</p>
+                                    <div class="sch-card-metrics">
+                                        <div>
+                                            <div class="sch-metric-label">BUDGET ALLOCATED</div>
+                                            <div class="sch-metric-value">₹125.5M</div>
+                                        </div>
+                                        <div>
+                                            <div class="sch-metric-label">BENEFICIARIES</div>
+                                            <div class="sch-metric-value">45,000+</div>
+                                        </div>
+                                    </div>
+                                    <a href="javascript:void(0)" class="sch-card-link" onclick="openSchemeModal('agri-solar')">View Details &rarr;</a>
+                                </div>
+                            </div>
+
+                            <!-- Card 2 -->
+                            <div class="sch-card sch-item" data-category="schemes" style="animation-delay: 0.2s;">
+                                <div class="sch-card-cover"
+                                    style="background-image: url('education.jpj.png');">
+                                </div>
+                                <div class="sch-card-body">
+                                    <div class="sch-card-header">
+                                        <span class="sch-cat-badge edu">EDUCATION</span>
+                                        <div class="sch-status" style="color: #10b981;">
+                                            <span class="sch-status-dot active"></span> ACTIVE
+                                        </div>
+                                    </div>
+                                    <h3>Tech Scholarship 2024</h3>
+                                    <i class="fas fa-graduation-cap sch-card-icon edu" style="top: 180px;"></i>
+                                    <p>Funding higher education in STEM fields for students from underprivileged
+                                        backgrounds, including full tuition and laptop provision.</p>
+                                    <div class="sch-card-metrics">
+                                        <div>
+                                            <div class="sch-metric-label">BUDGET ALLOCATED</div>
+                                            <div class="sch-metric-value">₹48.2M</div>
+                                        </div>
+                                        <div>
+                                            <div class="sch-metric-label">BENEFICIARIES</div>
+                                            <div class="sch-metric-value">12,500</div>
+                                        </div>
+                                    </div>
+                                    <a href="javascript:void(0)" class="sch-card-link" onclick="openSchemeModal('edu-tech')">View Details &rarr;</a>
+                                </div>
+                            </div>
+
+                            <!-- Card 3 -->
+                            <div class="sch-card sch-item" data-category="schemes" style="animation-delay: 0.3s;">
+                                <div class="sch-card-cover"
+                                    style="background-image: url('urban%20health.jpj.png'); padding-top: 10px;">
+                                </div>
+                                <div class="sch-card-body">
+                                    <div class="sch-card-header">
+                                        <span class="sch-cat-badge health">HEALTHCARE</span>
+                                        <div class="sch-status" style="color: #f59e0b;">
+                                            <span class="sch-status-dot paused"></span> PAUSED
+                                        </div>
+                                    </div>
+                                    <h3>Urban Health Reach</h3>
+                                    <i class="fas fa-medkit sch-card-icon health" style="top: 180px;"></i>
+                                    <p>Mobile clinic deployments for high-density urban zones with limited access to
+                                        primary healthcare facilities.</p>
+                                    <div class="sch-card-metrics">
+                                        <div>
+                                            <div class="sch-metric-label">BUDGET ALLOCATED</div>
+                                            <div class="sch-metric-value">₹110.0M</div>
+                                        </div>
+                                        <div>
+                                            <div class="sch-metric-label">BENEFICIARIES</div>
+                                            <div class="sch-metric-value">850,000</div>
+                                        </div>
+                                    </div>
+                                    <a href="javascript:void(0)" class="sch-card-link" onclick="openSchemeModal('health-urban')">View Details &rarr;</a>
+                                </div>
+                            </div>
+
+                            <!-- Card 4 -->
+                            <div class="sch-card sch-item" data-category="schemes" style="animation-delay: 0.4s;">
+                                <div class="sch-card-cover"
+                                    style="background-image: url('affodable%20living.jpj.png');">
+                                </div>
+                                <div class="sch-card-body">
+                                    <div class="sch-card-header">
+                                        <span class="sch-cat-badge house">HOUSING</span>
+                                        <div class="sch-status" style="color: #10b981;">
+                                            <span class="sch-status-dot active"></span> ACTIVE
+                                        </div>
+                                    </div>
+                                    <h3>Affordable Living Initiative</h3>
+                                    <i class="fas fa-home sch-card-icon house" style="top: 180px;"></i>
+                                    <p>Low-interest mortgage assistance for first-time buyers in developing suburban
+                                        commercial areas to promote settlement.</p>
+                                    <div class="sch-card-metrics">
+                                        <div>
+                                            <div class="sch-metric-label">BUDGET ALLOCATED</div>
+                                            <div class="sch-metric-value">₹85.0M</div>
+                                        </div>
+                                        <div>
+                                            <div class="sch-metric-label">BENEFICIARIES</div>
+                                            <div class="sch-metric-value">18,200</div>
+                                        </div>
+                                    </div>
+                                    <a href="javascript:void(0)" class="sch-card-link" onclick="openSchemeModal('sub-mortgage')">View Details &rarr;</a>
+                                </div>
+                            </div>
+
+                            <!-- Card 5 -->
+                            <div class="sch-card sch-item" data-category="schemes" style="animation-delay: 0.5s;">
+                                <div class="sch-card-cover"
+                                    style="background-image: url('green%20forest.jpj.png');">
+                                </div>
+                                <div class="sch-card-body">
+                                    <div class="sch-card-header">
+                                        <span class="sch-cat-badge env">ENVIRONMENT</span>
+                                        <div class="sch-status" style="color: #64748b;">
+                                            <span class="sch-status-dot upcoming"></span> UPCOMING
+                                        </div>
+                                    </div>
+                                    <h3>Green Reforestation</h3>
+                                    <i class="fas fa-tree sch-card-icon env" style="top: 180px;"></i>
+                                    <p>State-led initiative to plant 10 million native trees across degraded forest
+                                        zones to improve carbon offsets and local biodiversity.</p>
+                                    <div class="sch-card-metrics">
+                                        <div>
+                                            <div class="sch-metric-label">BUDGET ALLOCATED</div>
+                                            <div class="sch-metric-value">₹35.0M</div>
+                                        </div>
+                                        <div>
+                                            <div class="sch-metric-label">BENEFICIARIES</div>
+                                            <div class="sch-metric-value">N/A</div>
+                                        </div>
+                                    </div>
+                                    <a href="javascript:void(0)" class="sch-card-link" onclick="openSchemeModal('env-green')">View Details &rarr;</a>
+                                </div>
+                            </div>
+
+                            <!-- Add Card -->
+                            <div class="sch-card sch-card-add sch-item" data-category="schemes">
+                                <div class="sch-card-add-icon">
+                                    <i class="fas fa-plus"></i>
+                                </div>
+                                <h3>Create New Scheme</h3>
+                                <p>Start a new welfare or infrastructure project</p>
+                            </div>
+                            <!-- Applications View -->
+                            <div class="sch-item" data-category="applications"
+                                style="display: none; grid-column: span 3; background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); flex-direction: column;">
+                                <div
+                                    style="display: flex; justify-content: space-between; margin-bottom: 24px; width: 100%;">
+                                    <h3 style="font-size: 16px; font-weight: 600;">Recent Scheme Applications</h3>
+                                    <div style="display: flex; gap: 12px;">
+                                        <input type="text" placeholder="Search applicant..."
+                                            style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px;">
+                                        <button class="btn-primary" style="padding: 8px 16px; margin: 0;"><i
+                                                class="fas fa-download"></i> Export</button>
+                                    </div>
+                                </div>
+                                <table class="data-table" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th>APPLICANT NAME</th>
+                                            <th>SCHEME APPLIED</th>
+                                            <th>SUBMISSION DATE</th>
+                                            <th>STATUS</th>
+                                            <th>ACTION</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="project-name">Rahul Sharma</div>
+                                                    <div class="project-id">Student ID: 10425</div>
+                                                </div>
+                                            </td>
+                                            <td>Tech Scholarship 2024</td>
+                                            <td>Oct 20, 2024</td>
+                                            <td><span class="status-badge warning">Pending Review</span></td>
+                                            <td><a href="#" class="link">Review</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="project-name">Priya Patel</div>
+                                                    <div class="project-id">Student ID: 09831</div>
+                                                </div>
+                                            </td>
+                                            <td>Tech Scholarship 2024</td>
+                                            <td>Oct 19, 2024</td>
+                                            <td><span class="status-badge success">Approved</span></td>
+                                            <td><a href="#" class="link">View</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="project-name">Amit Kumar</div>
+                                                    <div class="project-id">Farmer Reg: FR-7721</div>
+                                                </div>
+                                            </td>
+                                            <td>Solar Agriculture Grant</td>
+                                            <td>Oct 18, 2024</td>
+                                            <td><span class="status-badge"
+                                                    style="background: #e0f2fe; color: #0369a1;">Processing</span></td>
+                                            <td><a href="#" class="link">Track</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="project-name">Sunita Devi</div>
+                                                    <div class="project-id">Aadhar: **** 4421</div>
+                                                </div>
+                                            </td>
+                                            <td>Affordable Housing (Urban)</td>
+                                            <td>Oct 15, 2024</td>
+                                            <td><span class="status-badge success">Disbursed</span></td>
+                                            <td><a href="#" class="link">View</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="project-name">Vikram Singh</div>
+                                                    <div class="project-id">Farmer Reg: FR-8392</div>
+                                                </div>
+                                            </td>
+                                            <td>Solar Agriculture Grant</td>
+                                            <td>Oct 14, 2024</td>
+                                            <td><span class="status-badge warning">Pending Review</span></td>
+                                            <td><a href="#" class="link">Review</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; color: var(--text-muted); font-size: 13px; width: 100%;">
+                                    <span>Showing 1 to 5 of 142 applications</span>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button
+                                            style="padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px; background: white; cursor: pointer;">Previous</button>
+                                        <button
+                                            style="padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px; background: white; cursor: pointer;">Next</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reports View -->
+                            <div class="sch-item" data-category="reports"
+                                style="display: none; grid-column: span 3; gap: 24px; flex-direction: column;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%;">
+                                    <div
+                                        style="background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                                        <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 20px;">Budget
+                                            Allocation vs Utilization</h3>
+                                        <div style="position: relative; height: 250px;">
+                                            <canvas id="budgetChart"></canvas>
+                                        </div>
+                                    </div>
+                                    <div
+                                        style="background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                                        <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 20px;">Applications
+                                            by Demographics</h3>
+                                        <div
+                                            style="position: relative; height: 250px; display: flex; justify-content: center;">
+                                            <canvas id="demoChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Users View -->
+                            <div class="sch-item" data-category="users"
+                                style="display: none; grid-column: span 3; background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); flex-direction: column;">
+                                <div
+                                    style="display: flex; justify-content: space-between; margin-bottom: 24px; width: 100%;">
+                                    <h3 style="font-size: 16px; font-weight: 600;">System Administrators</h3>
+                                    <button class="btn-primary" style="padding: 8px 16px; margin: 0;"><i
+                                            class="fas fa-user-plus"></i> Add User</button>
+                                </div>
+                                <div
+                                    style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%;">
+                                    <div
+                                        style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; display: flex; gap: 16px; align-items: center;">
+                                        <div
+                                            style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; background: #ffedd5; color: #ea580c; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px;">
+                                            AT</div>
+                                        <div>
+                                            <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">Alex
+                                                Thompson</h4>
+                                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                                                Senior Admin</p>
+                                            <span class="status-badge success"
+                                                style="padding: 4px 8px; font-size: 10px;">Active</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; display: flex; gap: 16px; align-items: center;">
+                                        <div
+                                            style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px;">
+                                            SR</div>
+                                        <div>
+                                            <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">Sarah
+                                                Rahman</h4>
+                                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                                                Review Officer</p>
+                                            <span class="status-badge success"
+                                                style="padding: 4px 8px; font-size: 10px;">Active</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; display: flex; gap: 16px; align-items: center;">
+                                        <div
+                                            style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; background: #f1f5f9; color: #64748b; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px;">
+                                            MJ</div>
+                                        <div>
+                                            <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">Michael
+                                                Jones</h4>
+                                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                                                Auditor</p>
+                                            <span class="status-badge"
+                                                style="background: #f1f5f9; color: #64748b; padding: 4px 8px; font-size: 10px;">Offline</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dashboard View -->
+                            <div class="sch-item" data-category="dashboard"
+                                style="display: none; grid-column: span 3; gap: 24px; flex-direction: column;">
+                                <div
+                                    style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; width: 100%;">
+                                    <div
+                                        style="background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; display: flex; flex-direction: column;">
+                                        <span
+                                            style="font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px;">TOTAL
+                                            SCHEMES</span>
+                                        <span style="font-size: 28px; font-weight: 700;">24</span>
+                                        <span
+                                            style="font-size: 12px; color: var(--success-color); font-weight: 500; margin-top: 8px;"><i
+                                                class="fas fa-arrow-up"></i> 12% vs last year</span>
+                                    </div>
+                                    <div
+                                        style="background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; display: flex; flex-direction: column;">
+                                        <span
+                                            style="font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px;">TOTAL
+                                            BUDGET</span>
+                                        <span style="font-size: 28px; font-weight: 700;">₹428M</span>
+                                        <span
+                                            style="font-size: 12px; color: var(--success-color); font-weight: 500; margin-top: 8px;"><i
+                                                class="fas fa-arrow-up"></i> 5.2% vs last year</span>
+                                    </div>
+                                    <div
+                                        style="background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; display: flex; flex-direction: column;">
+                                        <span
+                                            style="font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px;">ACTIVE
+                                            BENEFICIARIES</span>
+                                        <span style="font-size: 28px; font-weight: 700;">2.4M</span>
+                                        <span
+                                            style="font-size: 12px; color: var(--success-color); font-weight: 500; margin-top: 8px;"><i
+                                                class="fas fa-arrow-up"></i> 18% vs last month</span>
+                                    </div>
+                                    <div
+                                        style="background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; display: flex; flex-direction: column;">
+                                        <span
+                                            style="font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px;">PENDING
+                                            APPROVALS</span>
+                                        <span style="font-size: 28px; font-weight: 700;">142</span>
+                                        <span
+                                            style="font-size: 12px; color: var(--primary-orange); font-weight: 500; margin-top: 8px;"><i
+                                                class="fas fa-clock"></i> Requires action</span>
+                                    </div>
+                                </div>
+
+                                <div
+                                    style="background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); width: 100%;">
+                                    <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 20px;">Scheme
+                                        Application Trends</h3>
+                                    <div style="position: relative; height: 300px;">
+                                        <canvas id="trendChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function filterSchemes(event, category) {
+            event.preventDefault();
+
+            // Update active menu item
+            document.querySelectorAll('.sub-menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Set Title
+            const titles = {
+                'schemes': 'Scheme Management',
+                'applications': 'Application Processing',
+                'reports': 'System Reports',
+                'users': 'User Management',
+                'dashboard': 'Console Dashboard'
+            };
+            document.querySelector('.sch-header-left h1').textContent = titles[category];
+            document.querySelector('.sch-breadcrumb span').textContent = 'All ' + titles[category].split(' ')[0] + 's';
+
+            // Filter items in grid
+            const items = document.querySelectorAll('.sch-item');
+            items.forEach(item => {
+                if (item.dataset.category === category) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Toggle Stats and Filter Bars based on active category
+            const isSchemes = category === 'schemes';
+            document.querySelector('.sch-stats-row').style.display = isSchemes ? 'grid' : 'none';
+            document.querySelector('.sch-filters-bar').style.display = isSchemes ? 'flex' : 'none';
+        }
+
+        // Initialize Charts when DOM loads
+        document.addEventListener("DOMContentLoaded", function () {
+            // Wait slightly to ensure rendering context is ready if needed, or simply render
+            // Budget Chart (Reports)
+            const ctxBudget = document.getElementById('budgetChart');
+            if (ctxBudget) {
+                new Chart(ctxBudget, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Agriculture', 'Education', 'Healthcare', 'Housing', 'Environment'],
+                        datasets: [
+                            {
+                                label: 'Allocated (₹M)',
+                                data: [125.5, 48.2, 85.0, 110.0, 35.0],
+                                backgroundColor: '#94a3b8'
+                            },
+                            {
+                                label: 'Utilized (₹M)',
+                                data: [98.2, 42.0, 60.5, 95.0, 12.5],
+                                backgroundColor: '#f05a28'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            // Demo Chart (Reports)
+            const ctxDemo = document.getElementById('demoChart');
+            if (ctxDemo) {
+                new Chart(ctxDemo, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Urban Area', 'Rural Area', 'Semi-urban Area'],
+                        datasets: [{
+                            data: [45, 40, 15],
+                            backgroundColor: ['#f05a28', '#10b981', '#3b82f6'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            // Trend Chart (Dashboard)
+            const ctxTrend = document.getElementById('trendChart');
+            if (ctxTrend) {
+                new Chart(ctxTrend, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                        datasets: [{
+                            label: 'Applications Received',
+                            data: [1200, 1900, 1500, 2200, 1800, 2500, 3100, 2800, 3400, 4100],
+                            borderColor: '#f05a28',
+                            backgroundColor: 'rgba(240, 90, 40, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            // Reset opacity and animation for visible items
+            document.querySelectorAll('.sch-item').forEach((item, index) => {
+                if (item.style.display !== 'none') {
+                    item.style.animation = 'none';
+                    item.offsetHeight; // trigger reflow
+                    item.style.animation = `fadeInUp 0.5s ease-out forwards`;
+                    item.style.animationDelay = `${index * 0.05}s`;
+                }
+            });
+        });
+    </script>
+    <!-- Scheme Detail Modal -->
+    <div class="modal-overlay" id="schemeModalOverlay">
+        <div class="scheme-modal">
+            <div class="modal-header">
+                <div class="modal-title-area">
+                    <span id="modalCategory" class="sch-cat-badge">CATEGORY</span>
+                    <h2 id="modalTitle">Scheme Title</h2>
+                    <div class="sch-status">
+                        <span id="modalStatusDot" class="sch-status-dot"></span> <span id="modalStatusText">ACTIVE</span>
+                    </div>
+                </div>
+                <div class="close-modal" onclick="closeSchemeModal()">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-body-left">
+                    <div class="detail-section">
+                        <div class="section-title"><i class="fas fa-info-circle"></i> Description</div>
+                        <p id="modalDesc">Detailed description goes here...</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <div class="section-title"><i class="fas fa-star"></i> Key Advantages</div>
+                        <ul class="advantage-list" id="modalAdvantages">
+                            <!-- Items populated by JS -->
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <div class="section-title"><i class="fas fa-tasks"></i> Application Process</div>
+                        <div class="app-steps" id="modalSteps">
+                            <!-- Items populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-body-right">
+                    <div class="detail-section">
+                        <div class="section-title"><i class="fas fa-chart-line"></i> Adoption Trend</div>
+                        <div class="modal-chart-container">
+                            <canvas id="schemeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <h4><i class="fas fa-lightbulb"></i> Future Insights</h4>
+                        <p id="modalInsights">AI Insights about the future potential and scale of this scheme.</p>
+                    </div>
+
+                    <div style="margin-top: 32px;">
+                        <a href="apply.html" id="modalApplyBtn" class="btn-primary" style="display: block; text-align: center; width: 100%; padding: 16px; border-radius: 12px; font-weight: 700; text-decoration: none;">
+                            Apply for Scheme
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const schemeData = {
+            'agri-solar': {
+                title: 'Solar Agriculture Grant',
+                category: 'AGRICULTURE',
+                catClass: 'agri',
+                status: 'ACTIVE',
+                statusClass: 'active',
+                desc: 'A flagship initiative to transition rural farms to clean energy. This scheme subsidizes the purchase and installation of high-efficiency solar water pumps, reducing dependency on unreliable grid power and expensive diesel generators.',
+                advantages: [
+                    'Zero electricity/fuel costs after installation',
+                    '24/7 irrigation capability independent of grid',
+                    'Minimal maintenance required (up to 20 years)',
+                    'Environmentally friendly - zero carbon emissions'
+                ],
+                steps: [
+                    { title: 'Online Registration', desc: 'Submit land records and ID proof on the E-Govnt portal.' },
+                    { title: 'Site Inspection', desc: 'Technical team verifies land suitability for solar exposure.' },
+                    { title: 'Grant Approval', desc: '80% subsidy released directly to empanelled vendors.' }
+                ],
+                insights: 'Projected to increase crop yield by 22% in the next fiscal year through consistent irrigation. Expansion to multi-crop automation planned for 2025.',
+                chartData: [45, 52, 68, 85, 92, 110]
+            },
+            'edu-tech': {
+                title: 'Tech Scholarship 2024',
+                category: 'EDUCATION',
+                catClass: 'edu',
+                status: 'ACTIVE',
+                statusClass: 'active',
+                desc: 'Ensuring that financial constraints do not hinder talent in the digital age. This scholarship covers 100% of tuition for STEM degree programs at recognized universities, plus a living stipend.',
+                advantages: [
+                    'Complete tuition fee waiver',
+                    'One-time laptop and hardware grant',
+                    'Access to exclusive industry mentorship',
+                    'Post-graduation placement assistance'
+                ],
+                steps: [
+                    { title: 'Aptitude Test', desc: 'Clear the national-level digital literacy exam.' },
+                    { title: 'Income Verification', desc: 'Submit family income certificates for eligibility.' },
+                    { title: 'Admission Proof', desc: 'Provide college letter for fee disbursement.' }
+                ],
+                insights: 'Applications have tripled since last year. The scheme will likely introduce AI-specific tracks next year to meet market demand.',
+                chartData: [120, 150, 210, 340, 480, 520]
+            },
+            'health-urban': {
+                title: 'Urban Health Reach',
+                category: 'HEALTHCARE',
+                catClass: 'health',
+                status: 'PAUSED',
+                statusClass: 'paused',
+                desc: 'Bringing healthcare to the doorstep of those in high-density informal settlements. This program deploys mobile medical units equipped with diagnostic labs and essential medicine.',
+                advantages: [
+                    'Zero travel cost for vulnerable populations',
+                    'Free basic diagnostic tests (Blood/Sugar)',
+                    'Tele-consultation with specialists',
+                    'Digital health record integration'
+                ],
+                steps: [
+                    { title: 'Health Card issue', desc: 'Register at your local office for the smart card.' },
+                    { title: 'Queue Check', desc: 'Use the app to see the mobile unit\'s current location.' },
+                    { title: 'Visit & Checkup', desc: 'Show card for instant access to medical services.' }
+                ],
+                insights: 'Currently paused for equipment upgrades. Scaling to 50 additional mobile units once diagnostic tech is modernized.',
+                chartData: [85, 82, 75, 40, 20, 10]
+            },
+            'sub-mortgage': {
+                title: 'Affordable Living Initiative',
+                category: 'HOUSING',
+                catClass: 'house',
+                status: 'ACTIVE',
+                statusClass: 'active',
+                desc: 'Addressing the housing shortage in suburban hubs. This scheme provides up to 4% interest subvention for home loans, making ownership accessible for middle-income groups.',
+                advantages: [
+                    'Significant reduction in monthly EMIs',
+                    'Low processing fees through state banks',
+                    'Tax benefits on interest components',
+                    'Safety certification for approved developers'
+                ],
+                steps: [
+                    { title: 'Developer Check', desc: 'Select a home from the RERA-approved project list.' },
+                    { title: 'Subvention Quote', desc: 'Get an eligibility letter based on your income.' },
+                    { title: 'Bank Disbursement', desc: 'Subvention applied directly to your loan account.' }
+                ],
+                insights: 'Promoting satellite city development. Over 15,000 new units are expected to be available for booking by Q4 2024.',
+                chartData: [10, 25, 45, 78, 120, 155]
+            },
+            'env-green': {
+                title: 'Green Reforestation',
+                category: 'ENVIRONMENT',
+                catClass: 'env',
+                status: 'UPCOMING',
+                statusClass: 'upcoming',
+                desc: 'State-led initiative to plant 10 million native trees across degraded forest zones. This scheme engages local communities in carbon farming and conservation efforts.',
+                advantages: [
+                    'Community incentives for surving saplings',
+                    'Restoration of local groundwater tables',
+                    'Carbon credit sharing models',
+                    'Creation of eco-tourism zones'
+                ],
+                steps: [
+                    { title: 'Nursery Setup', desc: 'Apply to host a decentralized sapling nursery.' },
+                    { title: 'Plantation mapping', desc: 'Register land parcels for reforestation digitsally.' },
+                    { title: 'Survival Audit', desc: 'Quarterly audits to release maintenance funds.' }
+                ],
+                insights: 'Slated to reclaim 4,000 hectares of wasteland. Potential to generate 5,000 green jobs within the first 18 months.',
+                chartData: [5, 12, 18, 22, 28, 35]
+            }
+        };
+
+        let myModalChart = null;
+
+        function openSchemeModal(schemeId) {
+            const data = schemeData[schemeId];
+            if (!data) return;
+
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalCategory').textContent = data.category;
+            document.getElementById('modalCategory').className = `sch-cat-badge ${data.catClass}`;
+            document.getElementById('modalStatusText').textContent = data.status;
+            document.getElementById('modalStatusDot').className = `sch-status-dot ${data.statusClass}`;
+            document.getElementById('modalDesc').textContent = data.desc;
+            document.getElementById('modalInsights').textContent = data.insights;
+
+            // Advantages
+            const advList = document.getElementById('modalAdvantages');
+            advList.innerHTML = '';
+            data.advantages.forEach(adv => {
+                const li = document.createElement('li');
+                li.className = 'advantage-item';
+                li.innerHTML = `<i class="fas fa-check-circle"></i> ${adv}`;
+                advList.appendChild(li);
+            });
+
+            // Steps
+            const stepsDiv = document.getElementById('modalSteps');
+            stepsDiv.innerHTML = '';
+            data.steps.forEach((step, index) => {
+                const div = document.createElement('div');
+                div.className = 'step-item';
+                div.innerHTML = `
+                    <div class="step-num">${index + 1}</div>
+                    <div class="step-text">
+                        <h4>${step.title}</h4>
+                        <p>${step.desc}</p>
+                    </div>
+                `;
+                stepsDiv.appendChild(div);
+            });
+
+            // Show Modal
+            const overlay = document.getElementById('schemeModalOverlay');
+            overlay.classList.add('active');
+
+            // Update Apply Button Link
+            document.getElementById('modalApplyBtn').href = `apply.html?id=${schemeId}`;
+
+            // Render Chart
+            renderModalChart(data.chartData);
+        }
+
+        function closeSchemeModal() {
+            document.getElementById('schemeModalOverlay').classList.remove('active');
+        }
+
+        function renderModalChart(data) {
+            const ctx = document.getElementById('schemeChart').getContext('2d');
+            
+            if (myModalChart) {
+                myModalChart.destroy();
+            }
+
+            myModalChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Citizen Adoption (Thousands)',
+                        data: data,
+                        borderColor: '#f05a28',
+                        backgroundColor: 'rgba(240, 90, 40, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#f05a28',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Close modal on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeSchemeModal();
+        });
+
+        // Close on outside click
+        document.getElementById('schemeModalOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'schemeModalOverlay') closeSchemeModal();
+        });
+    </script>
+</body>
+
+</html>

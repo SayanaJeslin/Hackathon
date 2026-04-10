@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Govnt - Funds Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase Backend -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEXj8bzJsjSVF3AGTrYF8AZOY40VwENXc",
+            authDomain: "e-govnt.firebaseapp.com",
+            projectId: "e-govnt",
+            storageBucket: "e-govnt.firebasestorage.app",
+            messagingSenderId: "650213953905",
+            appId: "1:650213953905:web:fa9726e5bfefd5167666d0",
+            measurementId: "G-6N3BBJ9Q30"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+        window.db = db;
+    </script>
+    <style>
+        /* Specific styles for Funds page */
+        .funds-header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        
+        .header-nav {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .header-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding-bottom: 24px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .header-nav a.active {
+            color: var(--primary-orange);
+            border-bottom-color: var(--primary-orange);
+        }
+
+        .header-nav a:hover:not(.active) {
+            color: var(--text-main);
+        }
+
+        .funds-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .funds-stat-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .funds-stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .funds-stat-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .funds-stat-icon {
+            color: var(--text-light);
+        }
+
+        .funds-stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .funds-stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .funds-stat-trend.positive {
+            background-color: #ecfdf5;
+            color: #059669;
+        }
+
+        .funds-stat-trend.negative {
+            background-color: #fffbeb;
+            color: #d97706;
+        }
+        
+        .funds-stat-trend.neutral {
+            background-color: #eff6ff;
+            color: #2563eb;
+        }
+
+        .funds-stat-subtext {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-left: 8px;
+        }
+
+        .funds-main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .funds-chart-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .funds-chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .funds-chart-title h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .funds-chart-title p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .funds-chart-actions {
+            display: flex;
+            gap: 8px;
+            background-color: #f1f5f9;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .funds-chart-actions button {
+            border: none;
+            background: none;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .funds-chart-actions button.active {
+            background-color: white;
+            color: var(--text-main);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .chart-container {
+            flex: 1;
+            min-height: 250px;
+            position: relative;
+        }
+
+        .transactions-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .transactions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .transactions-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .transactions-filters {
+            display: flex;
+            gap: 12px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transaction-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+        }
+
+        .transaction-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        .transaction-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .txn-id {
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .txn-dept {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .txn-purpose {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .txn-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.success { background-color: var(--success-color); }
+        .status-dot.processing { background-color: var(--info-color); }
+        .status-dot.pending { background-color: var(--warning-color); }
+
+        .txn-amount {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .txn-date {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .view-all-link {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            color: var(--primary-orange);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .view-all-link:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .footer-logo i {
+            color: var(--primary-orange);
+        }
+        
+        .top-nav {
+            display: flex;
+            align-items: center;
+            height: 70px;
+            background-color: var(--bg-surface);
+            padding: 0 32px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-right: 48px;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+        
+        .nav-logo-icon {
+            color: var(--primary-orange);
+        }
+        
+        .nav-logo-text {
+            font-weight: 700;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="logo.jpj.jpeg" alt="Logo" style="width: 38px; height: 38px; object-fit: contain; border-radius: 8px;">
+                <div class="logo-text">
+                    <h2>E-Govnt</h2>
+                    <span>Finance Department</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+                <a href="schemes.html" class="nav-item">
+                    <i class="fas fa-file-alt"></i> Schemes
+                </a>
+                <a href="resources.html" class="nav-item">
+                    <i class="fas fa-folder"></i> Resources
+                </a>
+                <a href="complaints.html" class="nav-item">
+                    <i class="fas fa-exclamation-triangle"></i> Complaints
+                </a>
+                <a href="funds.html" class="nav-item active">
+                    <i class="fas fa-dollar-sign"></i> Funds
+                </a>
+                <a href="intelligence.html" class="nav-item">
+                    <i class="fas fa-robot"></i> AI Intelligence
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </nav>
+            <div class="system-health">
+                <div class="health-header">
+                    <span>System Health</span>
+                    <span class="health-percent">85%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 85%;"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header Nav variant for Funds -->
+            <header class="top-nav" style="justify-content: space-between;">
+                <div style="display: flex; align-items: center; height: 100%;">
+                    <a href="funds.html" class="nav-logo" style="display: flex; align-items: center; gap: 8px;">
+                        <img src="logo.jpj.jpeg" alt="Logo" style="width: 24px; height: 24px; object-fit: contain;">
+                        <span class="nav-logo-text">E-Govnt Funds</span>
+                    </a>
+                    <div class="header-nav" style="height: 100%; align-items: flex-end;">
+                        <a href="funds.html" class="active">Dashboard</a>
+                        <a href="#">Budgets</a>
+                        <a href="#">Transactions</a>
+                        <a href="#">Reports</a>
+                    </div>
+                </div>
+                <div class="funds-header-right">
+                    <div class="search-bar" style="width: 300px;">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search budget records...">
+                    </div>
+                    <button class="notification-btn"><i class="fas fa-bell"></i></button>
+                    <button class="notification-btn"><i class="fas fa-cog"></i></button>
+                    <img src="https://i.pravatar.cc/150?u=a042581f4e29026024d" alt="Profile" class="avatar" style="width: 32px; height: 32px;">
+                </div>
+            </header>
+
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <div>
+                        <h1>Financial Transparency Portal</h1>
+                        <p>State Government Public Expenditure & Funds Hub — FY 2023-24</p>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn-primary">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                        <button class="filter-btn">
+                            <i class="fas fa-filter"></i> Filters
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="funds-stats-grid">
+                    <div class="funds-stat-card">
+                        <div class="funds-stat-header">
+                            <span class="funds-stat-title">TOTAL REVENUE</span>
+                            <i class="fas fa-chart-line funds-stat-icon" style="color: var(--success-color)"></i>
+                        </div>
+                        <div class="funds-stat-value">₹4.25B</div>
+                        <div>
+                            <span class="funds-stat-trend positive">+5.2%</span>
+                            <span class="funds-stat-subtext">vs last quarter</span>
+                        </div>
+                    </div>
+                    
+                    <div class="funds-stat-card">
+                        <div class="funds-stat-header">
+                            <span class="funds-stat-title">TOTAL EXPENDITURE</span>
+                            <i class="fas fa-chart-line fa-flip-vertical funds-stat-icon" style="color: var(--warning-color)"></i>
+                        </div>
+                        <div class="funds-stat-value">₹2.81B</div>
+                        <div>
+                            <span class="funds-stat-trend negative">-2.1%</span>
+                            <span class="funds-stat-subtext">reduction in overhead</span>
+                        </div>
+                    </div>
+
+                    <div class="funds-stat-card">
+                        <div class="funds-stat-header">
+                            <span class="funds-stat-title">REMAINING BUDGET</span>
+                            <i class="fas fa-wallet funds-stat-icon" style="color: var(--info-color); background: #eff6ff; padding: 6px; border-radius: 6px;"></i>
+                        </div>
+                        <div class="funds-stat-value">₹1.44B</div>
+                        <div>
+                            <span class="funds-stat-trend neutral">34%</span>
+                            <span class="funds-stat-subtext">of total allocation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid -->
+                <div class="funds-main-grid">
+                    <!-- Allocation Chart -->
+                    <div class="funds-chart-card">
+                        <div class="funds-chart-header">
+                            <div class="funds-chart-title">
+                                <h2>Department-wise Allocation</h2>
+                                <p>Top spending sectors for current fiscal year</p>
+                            </div>
+                            <a href="#" class="link">View Details</a>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="allocationChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Spending Trend Chart -->
+                    <div class="funds-chart-card">
+                        <div class="funds-chart-header">
+                            <div class="funds-chart-title">
+                                <h2>Monthly Spending Intensity</h2>
+                                <p>Trends in public fund distribution</p>
+                            </div>
+                            <div class="funds-chart-actions">
+                                <button class="active">Line</button>
+                                <button>Bar</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="intensityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="transactions-card">
+                    <div class="transactions-header">
+                        <h2>Recent Financial Transactions</h2>
+                        <div class="transactions-filters">
+                            <button class="filter-btn">
+                                All Departments <i class="fas fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i>
+                            </button>
+                            <button class="filter-btn" style="padding: 8px 12px;"><i class="fas fa-sort-amount-down"></i></button>
+                        </div>
+                    </div>
+                    
+                    <table class="transaction-table">
+                        <thead>
+                            <tr>
+                                <th>TRANSACTION ID</th>
+                                <th>DEPARTMENT / PURPOSE</th>
+                                <th>STATUS</th>
+                                <th>AMOUNT</th>
+                                <th>DATE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="txn-id">TXN-984021</td>
+                                <td>
+                                    <div class="txn-dept">Infrastructure Grant</div>
+                                    <div class="txn-purpose">Bridge Expansion Project - Phase 2</div>
+                                </td>
+                                <td>
+                                    <span class="txn-status">
+                                        <span class="status-dot success"></span> Disbursed
+                                    </span>
+                                </td>
+                                <td class="txn-amount">₹12,450,000</td>
+                                <td class="txn-date">Oct 24, 2023</td>
+                            </tr>
+                            <tr>
+                                <td class="txn-id">TXN-984019</td>
+                                <td>
+                                    <div class="txn-dept">Education Subsidy</div>
+                                    <div class="txn-purpose">Primary School Digital Resource Allocation</div>
+                                </td>
+                                <td>
+                                    <span class="txn-status">
+                                        <span class="status-dot processing"></span> Processing
+                                    </span>
+                                </td>
+                                <td class="txn-amount">₹4,210,000</td>
+                                <td class="txn-date">Oct 22, 2023</td>
+                            </tr>
+                            <tr>
+                                <td class="txn-id">TXN-984015</td>
+                                <td>
+                                    <div class="txn-dept">Healthcare Equipment</div>
+                                    <div class="txn-purpose">Medical Imaging Units - Regional Hospitals</div>
+                                </td>
+                                <td>
+                                    <span class="txn-status">
+                                        <span class="status-dot success"></span> Disbursed
+                                    </span>
+                                </td>
+                                <td class="txn-amount">₹8,920,000</td>
+                                <td class="txn-date">Oct 20, 2023</td>
+                            </tr>
+                            <tr>
+                                <td class="txn-id">TXN-983998</td>
+                                <td>
+                                    <div class="txn-dept">Agricultural Rebate</div>
+                                    <div class="txn-purpose">Seasonal Irrigation Support Program</div>
+                                </td>
+                                <td>
+                                    <span class="txn-status">
+                                        <span class="status-dot pending"></span> Pending Audit
+                                    </span>
+                                </td>
+                                <td class="txn-amount">₹2,100,000</td>
+                                <td class="txn-date">Oct 18, 2023</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <a href="#" class="view-all-link">View All Transactions &rarr;</a>
+                </div>
+            </div>
+
+            <footer class="footer">
+                <div class="footer-logo">
+                    <img src="logo.jpj.jpeg" alt="Logo" style="width: 24px; height: 24px; object-fit: contain; margin-right: 8px; vertical-align: middle;"> E-Govnt Hub
+                </div>
+                <div>© 2023 State Government Financial Transparency Division. All rights reserved.</div>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Use</a>
+                    <a href="#">Public Records Act</a>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Add script for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Allocation Chart (Bar Chart)
+        const allocCtx = document.getElementById('allocationChart').getContext('2d');
+        new Chart(allocCtx, {
+            type: 'bar',
+            data: {
+                labels: ['HEALTH', 'EDU', 'INFRA', 'DEF', 'AGRI', 'TECH', 'MISC'],
+                datasets: [{
+                    label: 'Allocation',
+                    data: [85, 65, 45, 95, 30, 25, 15],
+                    backgroundColor: '#e2e8f0',
+                    borderRadius: 4,
+                    barPercentage: 0.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { display: false },
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: '#9ca3af', font: { size: 10, weight: 'bold' } }
+                    }
+                }
+            }
+        });
+
+        // Intensity Chart (Line Chart)
+        const intensityCtx = document.getElementById('intensityChart').getContext('2d');
+        new Chart(intensityCtx, {
+            type: 'line',
+            data: {
+                labels: ['JAN', '', 'MAR', '', 'MAY', '', 'JUL', '', 'SEP', '', 'NOV'],
+                datasets: [{
+                    label: 'Spending',
+                    data: [35, 60, 45, 80, 50, 65, 30, 90, 40, 75, 55],
+                    borderColor: '#f05a28',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { display: false },
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: '#9ca3af', font: { size: 10, weight: 'bold' } }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

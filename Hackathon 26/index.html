@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Govnt Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase Backend -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEXj8bzJsjSVF3AGTrYF8AZOY40VwENXc",
+            authDomain: "e-govnt.firebaseapp.com",
+            projectId: "e-govnt",
+            storageBucket: "e-govnt.firebasestorage.app",
+            messagingSenderId: "650213953905",
+            appId: "1:650213953905:web:fa9726e5bfefd5167666d0",
+            measurementId: "G-6N3BBJ9Q30"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+        window.db = db;
+    </script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="logo.jpj.jpeg" alt="Logo" style="width: 38px; height: 38px; object-fit: contain; border-radius: 8px;">
+                <div class="logo-text">
+                    <h2>E-Govnt</h2>
+                    <span>Finance Department</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item active">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+                <a href="schemes.html" class="nav-item">
+                    <i class="fas fa-file-alt"></i> Schemes
+                </a>
+                <a href="resources.html" class="nav-item">
+                    <i class="fas fa-folder"></i> Resources
+                </a>
+                <a href="complaints.html" class="nav-item">
+                    <i class="fas fa-exclamation-triangle"></i> Complaints
+                </a>
+                <a href="funds.html" class="nav-item">
+                    <i class="fas fa-dollar-sign"></i> Funds
+                </a>
+                <a href="intelligence.html" class="nav-item">
+                    <i class="fas fa-robot"></i> AI Intelligence
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </nav>
+            <div class="system-health">
+                <div class="health-header">
+                    <span>System Health</span>
+                    <span class="health-percent">85%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 85%;"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search data, reports, or files...">
+                </div>
+                <div class="header-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge"></span>
+                    </button>
+                    <div class="user-profile">
+                        <div class="user-info">
+                            <span class="user-name">Min. Robert Chen</span>
+                            <span class="user-role">ADMINISTRATOR</span>
+                        </div>
+                        <img src="https://i.pravatar.cc/150?u=a042581f4e29026024d" alt="Profile" class="avatar">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <div>
+                        <h1>Financial Overview</h1>
+                        <p>Quarterly budget summary and fund distribution.</p>
+                    </div>
+                    <button class="btn-primary">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Funds</span>
+                            <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                        </div>
+                        <div class="stat-value">₹4.25 Billion</div>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i> 12.5% <span>from last FY</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Allocated</span>
+                            <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
+                        </div>
+                        <div class="stat-value">₹3.12 Billion</div>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i> 5.2% <span>scheduled disbursement</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Spent</span>
+                            <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+                        </div>
+                        <div class="stat-value">₹1.84 Billion</div>
+                        <div class="stat-trend alert">
+                            <span class="dot"></span> 43.2% Utilization
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid -->
+                <div class="main-grid">
+                    <!-- Chart Area -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <div>
+                                <h2>Fund Utilization by Department</h2>
+                                <p>FISCAL YEAR 2024</p>
+                            </div>
+                            <select class="dropdown">
+                                <option>Monthly</option>
+                            </select>
+                        </div>
+                        <div class="chart-area" id="fund-chart">
+                            <canvas id="utilizationChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Sentiment Area -->
+                    <div class="card sentiment-card">
+                        <div class="card-header">
+                            <div>
+                                <h2>Citizen Sentiment</h2>
+                                <p>Real-time public feedback score</p>
+                            </div>
+                        </div>
+                        <div class="sentiment-content">
+                            <div class="circular-progress">
+                                <svg viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="40" class="bg-circle"></circle>
+                                    <circle cx="50" cy="50" r="40" class="progress-circle" stroke-dasharray="251.2"
+                                        stroke-dashoffset="55.26"></circle>
+                                </svg>
+                                <div class="progress-text">
+                                    <span class="number">78%</span>
+                                    <span class="label">POSITIVE</span>
+                                </div>
+                            </div>
+                            <div class="sentiment-stats">
+                                <div class="stat">
+                                    <span class="label">APPROVAL</span>
+                                    <span class="value positive">+4.2%</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="label">MENTIONS</span>
+                                    <span class="value">12.8k</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project Pipeline -->
+                    <div class="card projects-card">
+                        <div class="card-header">
+                            <h2>Project Pipeline</h2>
+                            <a href="#" class="link">View All Projects</a>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>PROJECT NAME</th>
+                                    <th>DEPARTMENT</th>
+                                    <th>BUDGET</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="project-name">Smart City Infrastructure</div>
+                                        <div class="project-id">P-2024-001</div>
+                                    </td>
+                                    <td>Urban Development</td>
+                                    <td>₹125M</td>
+                                    <td><span class="status-badge success">On Track</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="project-name">Rural Digital Literacy</div>
+                                        <div class="project-id">P-2024-042</div>
+                                    </td>
+                                    <td>Education</td>
+                                    <td>₹45M</td>
+                                    <td><span class="status-badge warning">Reviewing</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="project-name">Metro Line Expansion</div>
+                                        <div class="project-id">P-2023-108</div>
+                                    </td>
+                                    <td>Transportation</td>
+                                    <td>₹850M</td>
+                                    <td><span class="status-badge success">On Track</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Latest Complaints -->
+                    <div class="card complaints-card">
+                        <div class="card-header">
+                            <h2>Latest Complaints <span class="badge-count">12 New</span></h2>
+                        </div>
+                        <div class="complaints-list">
+                            <div class="complaint-item">
+                                <div class="complaint-icon warning-bg"><i class="fas fa-exclamation-triangle"></i></div>
+                                <div class="complaint-info">
+                                    <h4>Infrastructure Leak...</h4>
+                                    <p>Area 4 • 12 mins ago</p>
+                                </div>
+                            </div>
+                            <div class="complaint-item">
+                                <div class="complaint-icon error-bg"><i class="fas fa-exclamation"></i></div>
+                                <div class="complaint-info">
+                                    <h4>Unpaid Scholarship...</h4>
+                                    <p>Education • 45 mins ago</p>
+                                </div>
+                            </div>
+                            <div class="complaint-item">
+                                <div class="complaint-icon info-bg"><i class="fas fa-comment-dots"></i></div>
+                                <div class="complaint-info">
+                                    <h4>Portal Login Difficulties</h4>
+                                    <p>Technical • 2 hours ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Placeholder for chart
+        const ctx = document.getElementById('utilizationChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN'],
+                datasets: [{
+                    label: 'Utilization',
+                    data: [12, 19, 15, 25, 22, 30],
+                    borderColor: '#ea580c',
+                    backgroundColor: 'rgba(234, 88, 12, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { display: false },
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: '#9ca3af', font: { size: 12 } }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
